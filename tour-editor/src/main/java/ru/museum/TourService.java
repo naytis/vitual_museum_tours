@@ -103,6 +103,42 @@ public final class TourService {
         return hall.id;
     }
 
+    public void renameHall(String t, String r, String id, String name) throws IOException {
+        edit(t,r,v -> hall(v,id).name = text(name));
+    }
+
+    public void removeHall(String t, String r, String id) throws IOException {
+        edit(t,r,v -> {
+            v.halls.remove(hall(v,id));
+            if (id.equals(v.startHallId)) v.startHallId = null;
+            v.exhibits.removeIf(e -> id.equals(e.hallId()));
+            v.points.removeIf(p -> id.equals(p.hallId()));
+            v.links.removeIf(l -> id.equals(l.fromHallId()) || id.equals(l.toHallId()));
+        });
+    }
+
+    public void removeExhibit(String t, String r, String id) throws IOException {
+        edit(t,r,v -> {
+            if (!v.exhibits.removeIf(e -> id.equals(e.id()))) throw new IllegalArgumentException("Карточка не найдена");
+            v.points.removeIf(p -> id.equals(p.exhibitId()));
+        });
+    }
+
+    public void move(String t, String r, String id, double yaw, double pitch) throws IOException {
+        angles(yaw,pitch);
+        edit(t,r,v -> {
+            for (var p : v.points) if (p.id().equals(id)) {
+                v.points.set(v.points.indexOf(p),new InteractivePoint(id,p.hallId(),p.exhibitId(),yaw,pitch));
+                return;
+            }
+            for (var l : v.links) if (l.id().equals(id)) {
+                v.links.set(v.links.indexOf(l),new NavigationLink(id,l.fromHallId(),l.toHallId(),yaw,pitch));
+                return;
+            }
+            throw new IllegalArgumentException("Метка не найдена");
+        });
+    }
+
     public void setStart(String tourId, String revId, String hallId) throws IOException {
         edit(tourId, revId, rev -> { hall(rev, hallId); rev.startHallId = hallId; });
     }
@@ -184,6 +220,9 @@ public final class TourService {
             else if (!Files.isRegularFile(root.resolve(hall.panorama.assetPath())))
                 errors.add("Потерян ресурс: " + hall.name);
         }
+        for (InteractivePoint p : rev.points)
+            if (rev.exhibits.stream().noneMatch(e -> e.id().equals(p.exhibitId()) && e.hallId().equals(p.hallId())))
+                errors.add("Метка " + p.id() + " в зале " + p.hallId() + ": нет карточки " + p.exhibitId());
         for (Exhibit exhibit : rev.exhibits)
             if (rev.points.stream().noneMatch(p -> p.exhibitId().equals(exhibit.id())))
                 errors.add("Карточка без метки: " + exhibit.title());
@@ -275,6 +314,19 @@ public final class TourService {
             PublishedTour published = new PublishedTour(1, owner.id, owner.name,
                     tourId, tour(catalog, tourId).title, rev);
             Files.writeString(stage.resolve("tour.json"), JsonRepository.JSON.toJson(published));
+            for (String file : List.of("pannellum.js","pannellum.css","style.css","viewer.js","COPYING"))
+                try (var in = getClass().getResourceAsStream("/web/" + file)) { Files.copy(in,stage.resolve(file)); }
+            for (Hall h : rev.halls) {
+                String url = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(
+                        Files.readAllBytes(stage.resolve(h.panorama.assetPath())));
+                h.panorama = new Panorama(url,"",h.panorama.width(),h.panorama.height());
+            }
+            Files.writeString(stage.resolve("release.js"),"const data = " + JsonRepository.JSON.toJson(published)
+                    + ";play(data.title,data.revision,null);");
+            try (var in = getClass().getResourceAsStream("/web/index.html")) {
+                Files.writeString(stage.resolve("index.html"),new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8)
+                        .replace("app.js","release.js"));
+            }
             Files.move(stage, target, StandardCopyOption.ATOMIC_MOVE);
         } finally {
             if (Files.exists(stage)) {
@@ -285,6 +337,8 @@ public final class TourService {
         }
     }
 }
+
+
 
 
 

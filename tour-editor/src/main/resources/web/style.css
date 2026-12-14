@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+body{margin:0;color:#1c332f;background:#f6f7f5;font:15px/1.45 'Segoe UI',sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #d6ddda;border-radius:7px;padding:8px 13px;max-width:100%}
+button,select{cursor:pointer}
+button:hover,button.active{background:#e2eeea;border-color:#95b9ac}
+.primary{background:#176756;color:white;border-color:#176756}
+.primary:hover{background:#104f41}
+.danger{color:#a03930}
+header,.row,.bar,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{background:white;border-bottom:1px solid #dde3df;padding:14px 2vw;min-height:70px}
+header strong{font-size:19px}
+.grow{flex:1}
+.home{max-width:1040px;margin:6vh auto;padding:0 24px}
+h1{font-size:32px;letter-spacing:-.8px;font-weight:600}
+h2{font-size:20px;margin:0 0 12px}
+h3{margin:22px 0 10px;font-size:16px}
+small,.muted{color:#566a62}
+.panel,dialog{background:white;border:1px solid #dde3df;border-radius:12px;padding:22px}
+.panel{margin:16px 0}
+.tour{border-top:1px solid #e1e6e2;padding:16px 0 0;margin-top:16px}
+.badge{color:#166251;background:#e6f3ed;padding:4px 10px;border-radius:20px;font-size:13px}
+.workspace{display:grid;grid-template-columns:270px 1fr;height:calc(100dvh - 78px)}
+aside{background:white;padding:18px;overflow:auto}
+aside button{padding:7px 10px;font-size:14px}
+.hall{text-align:left;width:100%;margin-bottom:5px}
+.stage{display:flex;flex-direction:column;min-width:0;padding:16px;gap:12px}
+#pano{background:#e5ebe8;flex:1;min-height:340px;position:relative;border-radius:10px;overflow:hidden}
+#pano.empty{display:grid;place-items:center}
+#pano.placing *{cursor:crosshair!important}
+.pin{display:grid;place-items:center;border:2px solid white;color:white;background:#12634f;border-radius:50%;width:35px;height:35px;font:bold 20px Georgia;cursor:pointer;box-shadow:0 1px 5px #0006}
+.pin.arrow{background:#283938;font:22px Arial}
+.pin:hover{background:#0d493b}
+dialog{color:inherit;width:min(460px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:#11251f66}
+dialog label{display:block;margin:10px 0}
+input,textarea,dialog select{width:100%;display:block;margin-top:5px}
+p{white-space:pre-line;overflow-wrap:anywhere}
+footer{justify-content:flex-end;margin-top:20px}
+output{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#193b33;color:white;padding:12px 20px;border-radius:9px;z-index:100}
+.play{height:calc(100dvh - 70px);display:flex}
+.play #pano{border-radius:0}
+@media(max-width:850px){.workspace{display:flex;flex-direction:column-reverse;height:auto} .stage{height:68vh} .play{height:80vh} header{padding:10px} .home{margin-top:16px}}
