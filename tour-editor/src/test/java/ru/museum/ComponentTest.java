@@ -65,6 +65,12 @@ public final class ComponentTest {
             service.editExhibit(tour, rev, exhibit, "Пейзаж", "Автор", "1901", "Уточнённая карточка");
             service.submit(tour, rev);
             service.review(tour, rev, "Куратор", "Проверено", true);
+            rejected(() -> service.publish(tour, rev), "Administration permission required");
+            service.authorize(tour, rev, "Директор", "Вернуть", false);
+            service.submit(tour, rev);
+            service.review(tour, rev, "Куратор", "", true);
+            service.authorize(tour, rev, "Директор", "", true);
+            check(service.getRevision(tour, rev).decisions.size() == 5, "Decision history");
             service.publish(tour, rev);
             rejected(() -> service.addHall(tour, rev, "Правка выпуска"), "Published release is immutable");
             Path export = args.length > 1 ? Path.of(args[1]) : root.resolve("release");
@@ -84,6 +90,7 @@ public final class ComponentTest {
                     "Draft is isolated from published content");
             service.submit(tour, next);
             service.review(tour, next, "Куратор", "Повторно проверено", true);
+            service.authorize(tour, next, "Директор", "", true);
             service.publish(tour, next);
             check(service.getRevision(tour, rev).status == Status.ARCHIVED, "Previous release archived");
             check(service.getRevision(tour, next).status == Status.PUBLISHED, "New release published");
@@ -119,6 +126,7 @@ public final class ComponentTest {
         }
     }
 }
+
 
 
 

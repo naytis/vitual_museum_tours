@@ -59,7 +59,7 @@ public final class Main {
                     10 Поставить метку    11 Добавить переход   12 Удалить метку/переход
                     13 Проверить маршрут  14 На согласование    15 Решение куратора
                     16 Опубликовать       17 Новая редакция     18 Экспорт выпуска
-                    19 Содержимое редакции                       0 Выход
+                    19 Содержимое редакции 20 Решение администрации 0 Выход
                     """);
             if (tourId != null) System.out.println("Выбран тур " + tourId + ", редакция " + revisionId);
             if (!input.hasNextLine()) return;
@@ -100,6 +100,8 @@ public final class Main {
                             throw new IllegalArgumentException("Введите да или нет");
                         service.review(tourId, revisionId, who, ask("Комментарий"), decision.equals("да"));
                     }
+                    case "20" -> service.authorize(tourId, revisionId, ask("Имя представителя администрации"),
+                            ask("Комментарий"), "да".equals(ask("Выпуск разрешён? да / нет")));
                     case "16" -> service.publish(tourId, revisionId);
                     case "17" -> revisionId = service.newRevision(tourId, revisionId);
                     case "18" -> service.export(tourId, revisionId, Path.of(ask("Новый каталог экспорта")));
@@ -123,4 +125,5 @@ public final class Main {
         }
     }
 }
+
 

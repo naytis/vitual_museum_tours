@@ -202,12 +202,23 @@ public final class TourService {
 
     public void review(String tourId, String revId, String reviewer, String note,
                          boolean approved) throws IOException {
+        decide(tourId, revId, reviewer, note, approved, false);
+    }
+
+    public void authorize(String tourId, String revId, String reviewer, String note, boolean approved) throws IOException {
+        decide(tourId, revId, reviewer, note, approved, true);
+    }
+
+    private void decide(String tourId, String revId, String reviewer, String note, boolean approved,
+                        boolean admin) throws IOException {
         String who = text(reviewer);
         if (!approved) text(note);
         change(next -> {
             Revision rev = revision(tour(next, tourId), revId);
-            if (rev.status != Status.REVIEW) throw new IllegalArgumentException("Редакция не на проверке");
-            rev.status = approved ? Status.APPROVED : Status.DRAFT;
+            if (rev.status != (admin ? Status.ADMIN : Status.REVIEW)) throw new IllegalArgumentException("Редакция не на проверке");
+            rev.status = approved ? (admin ? Status.APPROVED : Status.ADMIN) : Status.DRAFT;
+            rev.decisions.add(new Decision(admin ? "Администрация" : "Куратор", who, note, approved, Instant.now().toString()));
+            if (admin) return;
             rev.reviewer = who;
             rev.reviewNote = note;
         });
@@ -232,11 +243,12 @@ public final class TourService {
             throw new IllegalArgumentException("Выберите опубликованную или архивную редакцию");
         base.id = Model.id();
         base.status = Status.DRAFT;
+        base.decisions.clear();
         base.reviewer = null; base.reviewNote = null; base.publishedAt = null;
         change(next -> {
             Tour tour = tour(next, tourId);
             if (tour.revisions.stream().anyMatch(r -> r.status == Status.DRAFT
-                    || r.status == Status.REVIEW || r.status == Status.APPROVED))
+                    || r.status == Status.ADMIN || r.status == Status.REVIEW || r.status == Status.APPROVED))
                 throw new IllegalArgumentException("У экскурсии уже есть рабочая редакция");
             base.number = tour.revisions.stream().mapToInt(r -> r.number).max().orElse(0) + 1;
             tour.revisions.add(base);
@@ -273,5 +285,6 @@ public final class TourService {
         }
     }
 }
+
 
 
