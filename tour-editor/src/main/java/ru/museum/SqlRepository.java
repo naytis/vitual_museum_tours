@@ -67,7 +67,7 @@ public final class SqlRepository implements Repository, AutoCloseable {
         for (Exhibit e : r.exhibits) insert("exhibits",r.id,e.id(),e.hallId(),e.title(),e.author(),e.dating(),e.description());
         for (InteractivePoint p : r.points) insert("points",r.id,p.id(),p.hallId(),p.exhibitId(),p.yaw(),p.pitch());
         for (NavigationLink l : r.links) insert("links",r.id,l.id(),l.fromHallId(),l.toHallId(),l.yaw(),l.pitch());
-        for (Decision d : r.decisions) insert("reviews",r.id,d.role(),d.who(),d.note(),d.approved()?1:0,d.at());
+        for (Decision d : r.decisions) insert("reviews",null,r.id,d.role(),d.who(),d.note(),d.approved()?1:0,d.at());
     }
 
     private interface Row { void read(ResultSet row) throws SQLException; }
@@ -111,7 +111,7 @@ public final class SqlRepository implements Repository, AutoCloseable {
                     s.getString(4),s.getDouble(5),s.getDouble(6))));
             rows("points",s -> revisions.get(s.getString(1)).points.add(new InteractivePoint(s.getString(2),s.getString(3),
                     s.getString(4),s.getDouble(5),s.getDouble(6))));
-            rows("reviews ORDER BY rowid",s -> revisions.get(s.getString(1)).decisions.add(new Decision(s.getString(2),
+            rows("(SELECT rev,role,who,note,approved,at FROM reviews ORDER BY id)",s -> revisions.get(s.getString(1)).decisions.add(new Decision(s.getString(2),
                     s.getString(3),s.getString(4),s.getBoolean(5),s.getString(6))));
             return c;
         } catch (SQLException e) { throw new IOException(e); }
@@ -119,3 +119,4 @@ public final class SqlRepository implements Repository, AutoCloseable {
 
     public void close() throws SQLException { db.close(); }
 }
+

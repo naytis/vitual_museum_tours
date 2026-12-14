@@ -311,6 +311,9 @@ public final class TourService {
             Museum owner = catalog.museums.stream()
                     .filter(m -> m.tours.stream().anyMatch(t -> t.id.equals(tourId)))
                     .findFirst().orElseThrow();
+            rev.decisions.clear();
+            rev.reviewer = null;
+            rev.reviewNote = null;
             PublishedTour published = new PublishedTour(1, owner.id, owner.name,
                     tourId, tour(catalog, tourId).title, rev);
             Files.writeString(stage.resolve("tour.json"), JsonRepository.JSON.toJson(published));
@@ -337,6 +340,7 @@ public final class TourService {
         }
     }
 }
+
 
 
 

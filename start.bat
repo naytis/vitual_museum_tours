@@ -13,7 +13,7 @@ if not defined JAVAC_PATH (
 )
 for %%I in ("%JAVAC_PATH%") do set "JAVA_BIN=%%~dpI"
 if not exist "target\dependency\sqlite-jdbc-*.jar" (
- call mvn -q compile dependency:copy-dependencies -DincludeScope=runtime
+ call :dependencies
  if errorlevel 1 goto failed
 )
 if not exist "target\classes" mkdir "target\classes"
@@ -24,3 +24,11 @@ if not errorlevel 1 exit /b 0
 :failed
 pause
 exit /b 1
+
+:dependencies
+set "MVN=mvn.cmd"
+for /d %%D in ("%ProgramFiles%\JetBrains\IntelliJ IDEA*") do if exist "%%~fD\plugins\maven-plugin\lib\maven3\bin\mvn.cmd" set "MVN=%%~fD\plugins\maven-plugin\lib\maven3\bin\mvn.cmd"
+set "JAVA_HOME=%JAVA_BIN%.."
+call "%MVN%" -q compile dependency:copy-dependencies -DincludeScope=runtime
+exit /b %errorlevel%
+
