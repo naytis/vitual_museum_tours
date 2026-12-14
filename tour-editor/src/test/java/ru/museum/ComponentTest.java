@@ -5,7 +5,7 @@ import java.nio.file.*;
 import java.util.Comparator;
 import ru.museum.Model.*;
 
-/** Исполняемые проверки через обычную Java, без отдельной тестовой зависимости. */
+/** Исполняемые проверки с запуском через JUnit 5. */
 public final class ComponentTest {
     private static int checks;
     private static void check(boolean condition, String name) {
@@ -18,6 +18,8 @@ public final class ComponentTest {
         catch (IOException | IllegalArgumentException expected) { check(true, name); return; }
         throw new AssertionError("Expected rejection: " + name);
     }
+
+    @org.junit.jupiter.api.Test void components() throws Exception { main(new String[]{"demo-python/manifest.json"}); }
 
     public static void main(String[] args) throws Exception {
         Path manifest = Path.of(args[0]).toAbsolutePath();
@@ -107,7 +109,7 @@ public final class ComponentTest {
                     + "\"status\":\"ok\",\"width\":2,\"height\":1}]}");
             rejected(() -> new ManifestImporter(root).importPanorama(manifests.resolve("manifest.json"),
                     "../outside.jpg"), "Escaping batch directory rejected");
-            Files.writeString(Path.of("evidence", "sample-catalog.json"),
+            Files.writeString(root.resolve("sample-catalog.json"),
                     JsonRepository.JSON.toJson(reopened.snapshot()));
             System.out.println("ALL " + checks + " CHECKS PASSED");
         } finally {
@@ -117,4 +119,6 @@ public final class ComponentTest {
         }
     }
 }
+
+
 

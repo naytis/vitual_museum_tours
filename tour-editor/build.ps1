@@ -9,13 +9,14 @@ if ($Jdk) {
     $java = Join-Path (Split-Path $compiler) 'java.exe'
 }
 New-Item -ItemType Directory -Force build/classes | Out-Null
-$sources = @(Get-ChildItem src/main/java,src/test/java -Recurse -Filter *.java | ForEach-Object FullName)
+$sources = @(Get-ChildItem src/main/java -Recurse -Filter *.java | ForEach-Object FullName)
 & $compiler -encoding UTF-8 -cp 'lib/gson-2.13.2.jar' -d build/classes @sources
 if ($LASTEXITCODE -ne 0) { throw 'Ошибка компиляции' }
 if ($Test) {
-    & $java -ea -cp 'build/classes;lib/gson-2.13.2.jar' ru.museum.ComponentTest demo-python/manifest.json
+    & mvn test
     if ($LASTEXITCODE -ne 0) { throw 'Проверка завершилась ошибкой' }
 } else {
     & $java -cp 'build/classes;lib/gson-2.13.2.jar' ru.museum.Main
 }
+
 
