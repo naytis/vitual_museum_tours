@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "source": "hall_of_finfish.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "hall_of_finfish.jpg",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "source": "hall_of_mammals.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "hall_of_mammals.jpg",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "source": "whale_skeleton.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "whale_skeleton.jpg",
+      "width": 4096,
+      "height": 2048
+    }
+  ]
+}
