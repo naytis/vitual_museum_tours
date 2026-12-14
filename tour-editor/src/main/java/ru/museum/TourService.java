@@ -177,24 +177,13 @@ public final class TourService {
     public List<String> validate(String tourId, String revId) {
         Revision rev = getRevision(tourId, revId);
         List<String> errors = new ArrayList<>();
-        Map<String, List<String>> edges = new HashMap<>();
+        errors.addAll(Route.diagnose(rev).values());
         for (Hall hall : rev.halls) {
-            edges.put(hall.id, new ArrayList<>());
+
             if (hall.panorama == null) errors.add("Нет панорамы: " + hall.name);
             else if (!Files.isRegularFile(root.resolve(hall.panorama.assetPath())))
                 errors.add("Потерян ресурс: " + hall.name);
         }
-        if (!edges.containsKey(rev.startHallId)) errors.add("Выберите начальный зал");
-        for (NavigationLink link : rev.links) edges.get(link.fromHallId()).add(link.toHallId());
-        Set<String> visited = new HashSet<>();
-        Deque<String> queue = new ArrayDeque<>();
-        if (edges.containsKey(rev.startHallId)) queue.add(rev.startHallId);
-        while (!queue.isEmpty()) {
-            String id = queue.removeFirst();
-            if (visited.add(id)) queue.addAll(edges.get(id));
-        }
-        for (Hall hall : rev.halls)
-            if (!visited.contains(hall.id)) errors.add("Недостижимый зал: " + hall.name);
         for (Exhibit exhibit : rev.exhibits)
             if (rev.points.stream().noneMatch(p -> p.exhibitId().equals(exhibit.id())))
                 errors.add("Карточка без метки: " + exhibit.title());
@@ -284,4 +273,5 @@ public final class TourService {
         }
     }
 }
+
 
