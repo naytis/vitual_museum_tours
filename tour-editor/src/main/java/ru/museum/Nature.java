@@ -4,8 +4,26 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 final class Nature {
+    private static final String MUSEUM = "Музей естественной истории";
+    private static final String TITLE = "От акулы до кита";
+
+    static void ensurePresent(Repository db, Path root) throws IOException {
+        var catalog = db.load();
+        for (var museum : catalog.museums)
+            if (MUSEUM.equals(museum.name) && museum.tours.stream().anyMatch(t -> TITLE.equals(t.title))) return;
+
+        // Сохраняем экскурсию одним снимком только после успешной сборки всех залов.
+        var staging = new Repository() {
+            public Model.Catalog load() { return catalog; }
+            public void save(Model.Catalog next) {}
+        };
+        var service = new TourService(staging, root);
+        create(service);
+        db.save(service.snapshot());
+    }
+
     static String create(TourService s) throws IOException {
-        String t=s.createTour(s.createMuseum("Музей естественной истории"),"От акулы до кита");
+        String t=s.createTour(s.createMuseum(MUSEUM),TITLE);
         String r=s.firstRevision(t);
         String a=s.addHall(t,r,"Рыбы"), b=s.addHall(t,r,"Млекопитающие"), c=s.addHall(t,r,"Скелет кита");
         s.setStart(t,r,a);

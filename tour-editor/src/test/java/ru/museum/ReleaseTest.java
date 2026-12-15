@@ -7,6 +7,24 @@ import ru.museum.Model.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReleaseTest {
+    @Test void existingCatalogKeepsEditsOnRestart(@TempDir Path root) throws Exception {
+        try (var db = new SqlRepository(root)) {
+            var original = new TourService(db,root).createMuseum("Мой музей");
+            Nature.ensurePresent(db,root);
+            var tour = db.load().museums.getLast().tours.getFirst();
+            var draft = tour.revisions.getLast();
+            new TourService(db,root).renameHall(tour.id,draft.id,draft.startHallId,"Мой зал");
+            Nature.ensurePresent(db,root);
+            var museums = db.load().museums;
+            assertEquals(2,museums.size());
+            assertEquals(original,museums.getFirst().id);
+            assertEquals(1,museums.getLast().tours.size());
+            var versions = museums.getLast().tours.getFirst().revisions;
+            assertEquals(Status.PUBLISHED,versions.getFirst().status);
+            assertTrue(versions.getLast().halls.stream().anyMatch(h -> h.name.equals("Мой зал")));
+        }
+    }
+
     @Test void lifecycle(@TempDir Path root) throws Exception {
         String tour;
         try (var db=new SqlRepository(root)) {

@@ -21,14 +21,14 @@ const tours=()=>catalog.museums.flatMap(m=>m.tours)
 function home(){
   clearView()
   t=r=h=null
-  $('header').innerHTML='<strong>Музейные экскурсии</strong><span class="grow"></span>'+button('Демо «От акулы до кита»','demo')+button('+ Музей','museum','primary')
+  $('header').innerHTML='<strong>Музейные экскурсии</strong><span class="grow"></span>'+button('+ Музей','museum','primary')
   $('main').innerHTML='<div class="home"><h1>Экскурсии</h1>'+ (catalog.museums.map(m=>
     '<section class="panel"><div class="row"><strong class="grow">'+esc(m.name)+'</strong>'+button('+ Экскурсия','tour:'+m.id)+'</div>'+
     m.tours.map(x=>{
       const v=x.revisions.at(-1), pub=x.revisions.find(y=>y.status==='PUBLISHED')
-      return '<div class="tour row"><div class="grow"><b>'+esc(x.title)+'</b><br><small>Редакция '+v.number+' · Залов '+v.halls.length+'</small></div><span class="badge">'+labels[v.status]+'</span>'+
+      return '<div class="tour row"><div class="grow"><b>'+esc(x.title)+'</b><br><small>Редакция '+v.number+' · Залов '+v.halls.length+'</small></div><span class="badge">'+(pub && pub!==v?'Опубликована № '+pub.number+' · ':'')+labels[v.status]+'</span>'+
       (pub?button('Смотреть','play:'+x.id):'')+button('Открыть','open:'+x.id,'primary')+'</div>'
-    }).join('')+'</section>').join('')||'<section class="panel">Создайте музей или откройте демонстрационную экскурсию из трёх залов.</section>')+'</div>'
+    }).join('')+'</section>').join('')||'<section class="panel">Создайте первый музей.</section>')+'</div>'
 }
 function options(items,current){
   return items.map(x=>'<option value="'+esc(x.id)+'" '+(current===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')
@@ -88,7 +88,7 @@ const field=(key,label,value='',required=true)=>'<label>'+esc(label)+'<input nam
 async function change(action,data={},file){
   const where=viewer?.isLoaded()?{pitch:viewer.getPitch(),yaw:viewer.getYaw()}:null
   const result=await request(action,data,file)
-  if(['demo','tour'].includes(action)){role='Редактор';editor(result)}
+  if(action==='tour'){role='Редактор';editor(result)}
   else if(action==='museum')home()
   else if(action==='new')editor(t.id,result)
   else if(action==='hall')editor(t.id,r.id,result)
@@ -113,10 +113,6 @@ async function act(action,id){
       return play(tour.title,tour.revisions.find(v=>v.status==='PUBLISHED'),home)
     }
     case 'preview':return play(t.title,r,()=>editor())
-    case 'demo':{
-      const demo=tours().find(v=>v.title==='От акулы до кита')
-      return demo?editor(demo.id):change('demo')
-    }
     case 'museum':case 'tour':case 'hall':
       return form({museum:'Новый музей',tour:'Новая экскурсия',hall:'Новый зал'}[action],field('name','Название'),d=>change(action,{...d,id}))
     case 'settings':
