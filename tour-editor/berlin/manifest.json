@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "source": "teufelsberg_ground_1.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "teufelsberg_ground_1.jpg",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "source": "teufelsberg_ground_2.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "teufelsberg_ground_2.jpg",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "source": "teufelsberg_inner.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "teufelsberg_inner.jpg",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "source": "teufelsberg_lookout.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "teufelsberg_lookout.jpg",
+      "width": 4096,
+      "height": 2048
+    },
+    {
+      "source": "teufelsberg_roof.jpg",
+      "valid": true,
+      "status": "ok",
+      "sourceFormat": "JPEG",
+      "sourceWidth": 8192,
+      "sourceHeight": 4096,
+      "output": "teufelsberg_roof.jpg",
+      "width": 4096,
+      "height": 2048
+    }
+  ]
+}

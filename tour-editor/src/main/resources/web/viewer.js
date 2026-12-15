@@ -20,6 +20,11 @@ function showHall(rev,hall,go,where){
     box.textContent=hall?'Загрузите панораму 360° в формате JPEG или PNG 2:1':'Добавьте первый зал'
     return
   }
+  const startYaw = {
+    'teufelsberg_ground_1.jpg': -33, 'teufelsberg_ground_2.jpg': 131,
+    'teufelsberg_inner.jpg': -122, 'teufelsberg_lookout.jpg': 12,
+    'teufelsberg_roof.jpg': 99
+  }[hall.panorama.source] ?? 0
   const spots=[]
   function pin(item,text,arrow,action){
     spots.push({yaw:item.yaw,pitch:item.pitch,cssClass:arrow?'pin arrow':'pin',
@@ -42,7 +47,7 @@ function showHall(rev,hall,go,where){
     if(target)pin(l,target.name,true,()=>go(target.id))
   }
   viewer=pannellum.viewer('pano',{type:'equirectangular',panorama:hall.panorama.assetPath,
-    autoLoad:true,showControls:true,hotSpots:spots,compass:false,hfov:105,yaw:where?.yaw??0,pitch:where?.pitch??0,
+    autoLoad:true,showControls:true,hotSpots:spots,compass:false,hfov:105,yaw:where?.yaw??startYaw,pitch:where?.pitch??0,
     strings:{loadingLabel:'Загрузка…',loadButtonLabel:'Открыть панораму'}})
   box.addEventListener('click',e=>{
     if(!placing || !viewer.isLoaded() || e.target.closest('.pnlm-controls'))return
