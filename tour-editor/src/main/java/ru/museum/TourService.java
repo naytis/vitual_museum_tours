@@ -322,7 +322,7 @@ public final class TourService {
             for (Hall h : rev.halls) {
                 String url = "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(
                         Files.readAllBytes(stage.resolve(h.panorama.assetPath())));
-                h.panorama = new Panorama(url,"",h.panorama.width(),h.panorama.height());
+                h.panorama = new Panorama(url,h.panorama.source(),h.panorama.width(),h.panorama.height());
             }
             Files.writeString(stage.resolve("release.js"),"const data = " + JsonRepository.JSON.toJson(published)
                     + ";play(data.title,data.revision,null);");

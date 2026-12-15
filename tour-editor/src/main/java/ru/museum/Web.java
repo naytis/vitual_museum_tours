@@ -25,10 +25,6 @@ public final class Web {
         var lock = channel.tryLock();
         if (lock==null) throw new IOException("Каталог уже открыт");
         var db = new SqlRepository(dir);
-        try { Nature.ensurePresent(db,dir); }
-        catch (IOException | IllegalArgumentException e) {
-            System.err.println("Не удалось добавить экскурсию: " + e.getMessage());
-        }
         var app = new Web(dir,new TourService(db,dir));
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1",args.length>1 ? Integer.parseInt(args[1]) : 8765),0);
         server.createContext("/",app::handle);
